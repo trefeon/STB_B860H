@@ -10,10 +10,10 @@ Complete installation guides, low-level BootROM/eMMC research, out-of-tree **Rea
 
 | Target OS | Kernel | Boot Target | Onboard Wi-Fi (`8189fs`) & Phantom BT Fix | Status |
 |---|---|---|---|---|
-| **Debian 13 (Trixie)** — Ophub Armbian | `6.12.y-ophub` (LTS) | Healthy eMMC / SD | `bash tools/patch/ship_patch.sh stb` (auto on-device compile) | Supported |
-| **Debian 13 (Trixie)** — Ophub Armbian | `6.18.y-ophub` (Current) | Healthy eMMC / SD | `bash tools/patch/ship_patch.sh stb` (auto on-device compile) | Supported |
-| **Debian 12 (Bookworm)** — Ophub Armbian | `6.12.114-ophub` | Healthy eMMC | `bash tools/patch/ship_patch.sh stb` (instant <2s offline bundle) | Verified |
-| **Debian 12 (Bookworm)** — Ophub Armbian | Other `6.12.y-ophub` | Healthy eMMC | `bash tools/patch/ship_patch.sh stb` (auto on-device compile) | Verified |
+| **Debian 13 (Trixie)** — Ophub Armbian | `6.12.y-ophub` (LTS) | Healthy eMMC / SD | `bash tools/patch/ship_patch.sh stb` (auto on-device compile) | Build & DTB Verified (`6.12.122-ophub`, GCC 14.2) |
+| **Debian 13 (Trixie)** — Ophub Armbian | `6.18.y-ophub` (Current) | Healthy eMMC / SD | `bash tools/patch/ship_patch.sh stb` (auto on-device compile) | Build & DTB Verified (`6.18.68-ophub`, GCC 14.2) |
+| **Debian 12 (Bookworm)** — Ophub Armbian | `6.12.114-ophub` | Healthy eMMC | `bash tools/patch/ship_patch.sh stb` (instant <2s offline bundle) | Live Hardware Verified |
+| **Debian 12 (Bookworm)** — Ophub Armbian | Other `6.12.y-ophub` | Healthy eMMC | `bash tools/patch/ship_patch.sh stb` (auto on-device compile) | Live Hardware Verified |
 | **Official Armbian** (`aml-s9xx-box`) | `6.12+` / `6.18+` | Dead eMMC (SD Bypass) | `tools/patch/patch_dtb.py` + `tools/patch/auto_patch_wifi_bt.sh` | Supported |
 
 ---

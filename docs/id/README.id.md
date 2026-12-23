@@ -11,10 +11,10 @@ Panduan instalasi lengkap, riset BootROM/eMMC tingkat rendah, patch Wi-Fi out-of
 
 | OS Target | Kernel | Media Boot | Patch Wi-Fi (`8189fs`) & BT Hantu | Status |
 |---|---|---|---|---|
-| **Debian 13 (Trixie)** — Ophub Armbian | `6.12.y-ophub` (LTS) | eMMC Sehat / SD | `bash tools/patch/ship_patch.sh stb` (auto compile di perangkat) | Didukung |
-| **Debian 13 (Trixie)** — Ophub Armbian | `6.18.y-ophub` (Current) | eMMC Sehat / SD | `bash tools/patch/ship_patch.sh stb` (auto compile di perangkat) | Didukung |
-| **Debian 12 (Bookworm)** — Ophub Armbian | `6.12.114-ophub` | eMMC Sehat | `bash tools/patch/ship_patch.sh stb` (paket offline instan <2 dtk) | Terverifikasi |
-| **Debian 12 (Bookworm)** — Ophub Armbian | `6.12.y-ophub` lain | eMMC Sehat | `bash tools/patch/ship_patch.sh stb` (auto compile di perangkat) | Terverifikasi |
+| **Debian 13 (Trixie)** — Ophub Armbian | `6.12.y-ophub` (LTS) | eMMC Sehat / SD | `bash tools/patch/ship_patch.sh stb` (auto compile di perangkat) | Build & DTB Terverifikasi (`6.12.122-ophub`, GCC 14.2) |
+| **Debian 13 (Trixie)** — Ophub Armbian | `6.18.y-ophub` (Current) | eMMC Sehat / SD | `bash tools/patch/ship_patch.sh stb` (auto compile di perangkat) | Build & DTB Terverifikasi (`6.18.68-ophub`, GCC 14.2) |
+| **Debian 12 (Bookworm)** — Ophub Armbian | `6.12.114-ophub` | eMMC Sehat | `bash tools/patch/ship_patch.sh stb` (paket offline instan <2 dtk) | Terverifikasi Live Hardware |
+| **Debian 12 (Bookworm)** — Ophub Armbian | `6.12.y-ophub` lain | eMMC Sehat | `bash tools/patch/ship_patch.sh stb` (auto compile di perangkat) | Terverifikasi Live Hardware |
 | **Armbian Official** (`aml-s9xx-box`) | `6.12+` / `6.18+` | eMMC Mati (Bypass SD) | `tools/patch/patch_dtb.py` + `tools/patch/auto_patch_wifi_bt.sh` | Didukung |
 
 ---

@@ -107,6 +107,17 @@ python tools/patch/patch_dtb.py <BOOT>/dtb/amlogic/meson-gxl-s905x-p212.dtb
 
 ## Verification & Post-Kernel-Update SOP
 
+### Empirical Build & DTB Verification (Debian 13 Trixie ARM64)
+
+Tested directly on ARM64 **Debian GNU/Linux 13 (trixie)** (`gcc (Debian 14.2.0-19) 14.2.0`) against upstream Ophub `kernel_stable` packages (`deb-6.12.122.tar.gz` and `deb-6.18.68.tar.gz`):
+
+| Kernel Target | `8189fs.ko` Build | Verified `modinfo` Metadata | Stock `meson-gxl-s905x-b860h.dtb` Patch |
+|---|---|---|---|
+| **`6.12.122-ophub` (LTS)** | Pass (`3.0 MB`) | `vermagic: 6.12.122-ophub SMP preempt mod_unload aarch64` · `alias: sdio:c*v024CdF179*` · `depends: cfg80211` | Confirmed phantom `brcm,bcm43438-bt` node adjacent to `serial@84dc` (`status = "disabled"`), handled cleanly by scoped `awk` patcher |
+| **`6.18.68-ophub` (Current)** | Pass (`3.0 MB`) | `vermagic: 6.18.68-ophub SMP preempt mod_unload aarch64` · `alias: sdio:c*v024CdF179*` · `depends: cfg80211` | Scoped `awk` added `+ status = "disabled";` inside `bluetooth` node only; `dtc` round-trip recompile succeeded (`40901 bytes`) |
+
+*(Note: Build, ABI `vermagic`/`cfg80211`/`sdio` metadata, and DTB patching are empirically verified on Debian 13 Trixie ARM64; live on-hardware RF boot verification has been completed on Debian 12 Bookworm `6.12.114-ophub` and remains pending on a booted Trixie image.)*
+
 Verify Wi-Fi and Bluetooth state after patching (and rebooting if the DTB changed):
 
 ```bash
