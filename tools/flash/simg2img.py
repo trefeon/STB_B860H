@@ -4,7 +4,7 @@ Pure Python simg2img (Android Sparse to Raw ext4 Image Converter)
 Fast, standalone, zero dependencies.
 
 Usage:
-  python tools/simg2img.py <input.sparse.img> <output.raw.img>
+  python tools/flash/simg2img.py <input.sparse.img> <output.raw.img>
 """
 
 import sys

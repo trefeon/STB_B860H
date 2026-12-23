@@ -61,9 +61,9 @@ Box ini berjalan:
 
 Praktik terbaik sebelum flashing — verifikasi, lalu tulis:
 ```bash
-bash tools/download_image.sh          # curl + gunzip -> Armbian_b860h.img
+bash tools/flash/download_image.sh          # curl + gunzip -> Armbian_b860h.img
 # skrip otomatis memverifikasi sha256 bila hulu menerbitkan berkas .sha256
-python tools/flash_sd.py             # Jalankan sebagai Administrator (tulis raw Win32)
+python tools/flash/flash_sd.py             # Jalankan sebagai Administrator (tulis raw Win32)
 ```
 Alternatif: BalenaEtcher / Rufus dengan `.img` yang sama.
 Selalu jaga kartu instalasi tetap utuh sampai sistem eMMC terbukti
@@ -147,11 +147,11 @@ node Broadcom-BT hantu yang membuat boot macet 15 dtk. Satu perintah dari laptop
 tanpa kompilasi di sisi STB:
 
 ```bash
-bash tools/ship_patch.sh stb
+bash tools/patch/ship_patch.sh stb
 ```
 
-Fungsinya (`tools/auto_patch_wifi_bt.sh` + `packages/b860h_patch/`):
-- Memasang `8189fs.ko` prebuilt (3,05 MB) untuk kernel 6.12.112.
+Fungsinya (`tools/patch/auto_patch_wifi_bt.sh` + `packages/b860h_patch/`):
+- Memasang `8189fs.ko` prebuilt (3,05 MB) untuk kernel `6.12.114-ophub`, atau otomatis compile di perangkat untuk kernel lebih baru (Debian 13 Trixie `6.12.y` / `6.18.y`) — lihat [WIFI_PATCH_GUIDE.md](WIFI_PATCH_GUIDE.md).
 - Memasang `meson-gxl-s905x-b860h.dtb` (40,8 KB) dengan node BT hantu dimatikan.
 - Wi-Fi menyala dalam < 2 dtk tanpa lalu lintas internet.
 
@@ -190,7 +190,7 @@ jalankan lima baris di atas manual, lalu periksa.
 
 ## 7. Kebijakan konsol HDMI (headless-light secara bawaan)
 
-`tools/hdmi-console.sh` + aturan udev `tools/99-hdmi-console.rules`,
+`tools/system/hdmi-console.sh` + aturan udev `tools/system/99-hdmi-console.rules`,
 terpasang di `/usr/local/bin/hdmi-console.sh` dan
 `/etc/udev/rules.d/99-hdmi-console.rules`, plus unit oneshot
 `hdmi-console-boot.service` agar kebijakan juga berlaku saat boot.
@@ -208,7 +208,7 @@ terpasang di `/usr/local/bin/hdmi-console.sh` dan
   STA (`wlan0`, Wi-Fi rumah) dan AP berjalan bersamaan pada satu radio RTL8189FS
   — sudah terverifikasi berfungsi.
 - Keadaan bawaan: hotspot **mati** (`autoconf=no`). Cakupan darurat bersifat
-  otomatis: `tools/hotspot-failover.sh` (tiap 1 mnt via
+  otomatis: `tools/system/hotspot-failover.sh` (tiap 1 mnt via
   `hotspot-failover.{service,timer}`) menyalakan AP setelah dua kegagalan ping
   uplink berturut-turut dan mematikannya saat uplink pulih.
 - SSH darurat saat LAN mati: gabung ke `B860H-AP` (kata sandi
@@ -225,7 +225,7 @@ terpasang di `/usr/local/bin/hdmi-console.sh` dan
   scheduler SD `none` (persisten-udev), eMMC `mq-deadline`,
   swappiness 100 (benar dengan zram sebagai swap utama), tumpukan Bluetooth dimask
   (tidak ada perangkat keras BT pada papan ini).
-- Diterapkan via `tools/optimizations/apply_optimizations.sh`;
+- Diterapkan via `tools/system/apply_optimizations.sh`;
   delta spesifik-host ada di `/etc/sysctl.d/99-server-opt.conf`,
   `/etc/udev/rules.d/60-iosched.rules`, `/etc/systemd/journald.conf.d/`.
 
@@ -246,7 +246,7 @@ terpasang di `/usr/local/bin/hdmi-console.sh` dan
 
 Pantau boot apa pun secara live dari laptop:
 ```bash
-python tools/diagnostics/boot_monitor.py --dir logs
+python tools/diagnostics/serial/boot_monitor.py --dir logs
 ```
 Ia otomatis mendeteksi setiap reboot, memberi stempel waktu pada tiap baris, dan menutup tiap log boot
 dengan vonis (`OK login t+...`, `STOPPED di prompt U-Boot`, `STUCK ...`).
@@ -259,14 +259,14 @@ dengan vonis (`OK login t+...`, `STOPPED di prompt U-Boot`, `STUCK ...`).
   (`cat -A` berkasnya dulu: baris harus berakhir `$`, bukan `^M$`).
 - **Jangan pernah kirim `${...}` U-Boot melalui alat SSH berbasis string** — isinya bisa
   hilang sebelum mencapai U-Boot. Gunakan perintah literal atau sesi serial
-  (`tools/diagnostics/uboot_interactive.py`, `auto_restore_linux.py`).
+  (`tools/diagnostics/serial/uboot_interactive.py`, `auto_restore_linux.py`).
 - Jaga kartu SD sebagai satu partisi ext4; jangan pernah taruh bootloader di atasnya.
-- `packages/b860h_patch/` adalah bundel patch offline; `tools/ship_patch.sh`
+- `packages/b860h_patch/` adalah bundel patch offline; `tools/patch/ship_patch.sh`
   menyebarkannya. `tools/vendor/` menampung `ampack.exe` Amlogic yang opaque.
 - Konvensi penuh repo: bash+ssh untuk perintah STB, Python hanya untuk
   serial-UART, parsing biner, atau I/O raw-disk Windows.
 - SOP pembaruan kernel (`armbian-update -k <ver> -u stable`): updater membutuhkan
   `setenv initrd_addr 0x15000000` di `/boot/emmc_autoscript.cmd` (sudah ada
   sejak 2026-10-26); bila instal ulang pakai `-b no` (cadangan sudah di `/ddbr`);
-  setelah setiap pembaruan patch ulang DTB + bangun ulang `8189fs` (alur `tools/ship_patch.sh`),
+  setelah setiap pembaruan patch ulang DTB + bangun ulang `8189fs` (alur `tools/patch/ship_patch.sh`),
   lalu reboot dan verifikasi `wlan0`. Detail: `SUMMARY_OF_WORK.md` §8.

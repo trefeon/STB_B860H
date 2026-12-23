@@ -1,7 +1,7 @@
 #!/bin/bash
 # Resolve script's directory and move to repo root
 DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" && pwd )"
-cd "$DIR/.."
+cd "$DIR/../.."
 UBOOT="firmware/uboot_HG680P-sdboot.bin"
 IMG="Armbian_patched.img"
 

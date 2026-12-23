@@ -15,7 +15,7 @@ Goal: every future update/failure boots without UART. UART stays as last resort,
 
 ## Update SOP (mandatory order)
 
-1. `tools/snapshot_boot_good.sh` — promote running set to `.good`, write `/boot/.expected_kernel`.
+1. `tools/system/snapshot_boot_good.sh` — promote running set to `.good`, write `/boot/.expected_kernel`.
 2. `armbian-update -k <ver> -u stable` (with `-b no` on reinstall).
  3. Re-patch DTB + rebuild `8189fs` (ship_patch flow); refresh `packages/b860h_patch/`.
 4. Reboot, verify `uname -r` == expected + `wlan0` + no failed services.

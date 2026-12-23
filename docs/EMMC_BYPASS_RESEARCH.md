@@ -148,7 +148,7 @@ dd if=firmware/uboot_HG680P-sdboot.bin of=/dev/sdX conv=fsync,notrunc bs=512 ski
 
 The `conv=notrunc` flag prevents erasing the OS partitions beyond the bootloader region. The partition table at bytes 442-511 is intentionally left intact.
 
-This is automated by [`tools/patch_uboot.py`](../tools/patch_uboot.py) and [`tools/do_dd.sh`](../tools/do_dd.sh).
+This is automated by [`tools/patch/patch_uboot.py`](../tools/patch/patch_uboot.py) and [`tools/patch/do_dd.sh`](../tools/patch/do_dd.sh).
 
 ### Why `uboot_HG680P-sdboot.bin` Works on the B860H
 
@@ -241,7 +241,7 @@ Offset 0x38 (4B): magic = 0x644D5241 ("ARM\x64")
 We write `0x0000000001080000` (LE) at offset 8, setting `text_offset = 0x1080000` (16.5MB):
 
 ```python
-# tools/patch_image_header.py
+# tools/patch/patch_image_header.py
 TEXT_OFFSET_ADDR = 8
 NEW_TEXT_OFFSET  = 0x1080000
 struct.pack_into('<Q', data, TEXT_OFFSET_ADDR, NEW_TEXT_OFFSET)
@@ -284,12 +284,12 @@ The `reset-gpios` property in the compiled DTB encodes as three big-endian 32-bi
 We locate this 12-byte sequence at file offset `28280` and overwrite only the pin byte:
 
 ```python
-# tools/patch_dtb.py
+# tools/patch/patch_dtb.py
 OLD = b'\x00\x00\x00\x15\x00\x00\x00\x55\x00\x00\x00\x01'
 NEW = b'\x00\x00\x00\x15\x00\x00\x00\x4c\x00\x00\x00\x01'
 ```
 
-> The offset `28280` was found using `tools/diagnostics/find_gpio_offset.py`. It may differ across DTB builds, which is why the dynamic finder script is provided.
+> The offset `28280` was found using `tools/diagnostics/inspect/find_gpio_offset.py`. It may differ across DTB builds, which is why the dynamic finder script is provided.
 
 ---
 
@@ -340,11 +340,11 @@ Power On
 | # | Action | Script |
 |---|---|---|
 | 1 | Flash Armbian `aml-s9xx-box` image to SD | Rufus / BalenaEtcher |
-| 2 | Inject U-Boot into SD raw sectors | `python tools/patch_uboot.py` |
+| 2 | Inject U-Boot into SD raw sectors | `python tools/patch/patch_uboot.py` |
 | 3 | Copy `boot/aml_autoscript` to SD BOOT partition root | Manual |
 | 4 | Create `uEnv.txt` on SD BOOT partition | See `docs/RESEARCH_AND_RECOVERY_GUIDE.md §6` |
-| 5 | Patch kernel `Image`: text_offset 0x0 → 0x1080000 | `python tools/patch_image_header.py` |
-| 6 | Patch DTB: Wi-Fi reset GPIO pin 85 → 76 | `python tools/patch_dtb.py` |
+| 5 | Patch kernel `Image`: text_offset 0x0 → 0x1080000 | `python tools/patch/patch_image_header.py` |
+| 6 | Patch DTB: Wi-Fi reset GPIO pin 85 → 76 | `python tools/patch/patch_dtb.py` |
 | 7 | Connect UART TTL adapter (115200 bps), power on | Hardware |
 | 8 | If Wi-Fi hangs: `armbian-config` → revert network defaults | SSH/Serial |
 

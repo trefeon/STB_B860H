@@ -91,7 +91,7 @@ A new, healthy ZTE ZXV10 B860H hardware unit was acquired to replace the previou
 
 ### B. Modern Armbian 6.12 LTS Deployment
 - **Image Selected**: `Armbian_26.11.0_amlogic_s905x-b860h_bookworm_6.12.112_server_2026.10.15` (Debian 12 Bookworm, Kernel 6.12.112 LTS by Ophub).
-- **Turnkey Windows Flashing**: Wrote `tools/download_image.sh` (downloaded and decompressed 3.5GB raw image) and `tools/flash_sd.py` (direct block writing via Win32 ctypes API to a raw `\\.\PhysicalDriveN` disk — verify the disk number in Disk Management — at 16.2 MB/s).
+- **Turnkey Windows Flashing**: Wrote `tools/flash/download_image.sh` (downloaded and decompressed 3.5GB raw image) and `tools/flash/flash_sd.py` (direct block writing via Win32 ctypes API to a raw `\\.\PhysicalDriveN` disk — verify the disk number in Disk Management — at 16.2 MB/s).
 - **Initramfs Timeout Fix**: Resolved `ALERT! UUID=... does not exist` by configuring `root=LABEL=ROOTFS rootdelay=10` in `uEnv.txt`.
 
 ### C. Full eMMC Migration (`armbian-install`)
@@ -119,14 +119,14 @@ A new, healthy ZTE ZXV10 B860H hardware unit was acquired to replace the previou
 - Added `<user>` to the `docker` group for passwordless container execution.
 
 ### C. Wi-Fi Failover & Network Routing
-- Fixed driver out-of-tree Realtek RTL8189FS for Linux Kernel 6.12 via `tools/auto_patch_wifi_bt.sh` and disabled phantom Broadcom Bluetooth in the DTB.
+- Fixed driver out-of-tree Realtek RTL8189FS for Linux Kernel 6.12 via `tools/patch/auto_patch_wifi_bt.sh` and disabled phantom Broadcom Bluetooth in the DTB.
 - Configured automatic failover routing: Ethernet `eth0` at `metric 100` (Primary 100 Mbps, 9.17 MB/s real throughput) and Wi-Fi `wlan0` at `metric 600` (Seamless backup, `powersave: off`).
 
 ### D. Tailscale Mesh & Passwordless Native SSH
 - Installed Tailscale v1.104.2 on the STB (`<TAILSCALE-IP>`) connected to `<your-tailnet>.ts.net`.
 - Registered Windows ED25519 public key into STB `authorized_keys`.
 - Added shortcuts in `~/.ssh/config` (`ssh stb`, `ssh stb-wifi`, `ssh stb-ts`).
-- Migrated all diagnostic and optimization tooling from Python/Paramiko to native Bash scripts (`tools/diagnostics/*.sh`, `tools/optimizations/*.sh`), eliminating external Python dependencies.
+- Migrated all diagnostic and optimization tooling from Python/Paramiko to native Bash scripts (`tools/diagnostics/*.sh`, `tools/system/*.sh`), eliminating external Python dependencies.
 
 ---
 
@@ -134,7 +134,7 @@ A new, healthy ZTE ZXV10 B860H hardware unit was acquired to replace the previou
 
 ### A. The MicroSD x86 MBR Crash Trap
 - **Issue**: When formatting the MicroSD card with `parted mklabel msdos`, standard x86 bootstrap machine code was written to sector 0 (bytes 0–445). Because Amlogic hardware BootROM prioritizes the MicroSD slot over eMMC, the ARM64 Cortex-A53 processor attempted to execute x86 instructions, triggering an illegal instruction crash before eMMC was probed.
-- **Fix**: Zero out bytes 0–445 while preserving the partition table (bytes 446–509) and the `0x55AA` signature, allowing clean BootROM fallback to eMMC (originally `tools/sanitize_sd_mbr.py`, now folded into `tools/partition_usb_android.py`; manual equivalent: `dd if=/dev/zero of=/dev/sdX bs=1 count=446 conv=notrunc`).
+- **Fix**: Zero out bytes 0–445 while preserving the partition table (bytes 446–509) and the `0x55AA` signature, allowing clean BootROM fallback to eMMC (originally `tools/sanitize_sd_mbr.py`, now folded into `tools/flash/partition_usb_android.py`; manual equivalent: `dd if=/dev/zero of=/dev/sdX bs=1 count=446 conv=notrunc`).
 
 ### B. eMMC U-Boot NVRAM `bootcmd` Resolution
 - **Issue**: The `armbian-install` script populated the FAT32 boot partition (`mmc 1:1`), but left the vendor U-Boot NVRAM environment (`0x3ee00000`) untouched (`bootcmd=run storeboot`). On cold boot, U-Boot fell back to an interactive prompt `gxl_p212_v1#` because Android kernel was missing, causing a persistent black screen on HDMI.
@@ -150,7 +150,7 @@ A new, healthy ZTE ZXV10 B860H hardware unit was acquired to replace the previou
 - Extracted tested production binaries directly from the live STB:
   - `packages/b860h_patch/8189fs.ko` (3.05 MB)
   - `packages/b860h_patch/meson-gxl-s905x-b860h.dtb` (40.8 KB)
-- Created turnkey installer `packages/b860h_patch/install.sh` and host deployment script `tools/ship_patch.sh` for instant, offline Wi-Fi & Bluetooth patching on newly installed units without downloading or compiling.
+- Created turnkey installer `packages/b860h_patch/install.sh` and host deployment script `tools/patch/ship_patch.sh` for instant, offline Wi-Fi & Bluetooth patching on newly installed units without downloading or compiling.
 
 ---
 
@@ -171,4 +171,4 @@ A new, healthy ZTE ZXV10 B860H hardware unit was acquired to replace the previou
 - First run can fail transiently on its `curl github.com` check (no scheme) — retry works.
 - `update_initrd_addr` hard-fails if `/boot/emmc_autoscript.cmd` lacks `setenv initrd_addr`: added compat line `setenv initrd_addr 0x15000000` (unused at boot, literal addresses unchanged) to `boot/emmc_autoscript.cmd` + STB twins, recompiled on-STB via `mkimage`.
 - Reinstall path needs `-b no` (backup step looks for replaced `-6.12.112` files); full backup already in `/ddbr/backup/6.12.112`.
-- Post-update mandatory: re-patch DTB (stock returns, phantom BT node back) + rebuild `8189fs` against new headers (`tools/auto_patch_wifi_bt.sh` shipped via `scp`, runs on-STB). Refreshed `packages/b860h_patch/` to 6.12.114 (`8189fs.ko` vermagic `6.12.114-ophub`, DTB 40925 B patched).
+- Post-update mandatory: re-patch DTB (stock returns, phantom BT node back) + rebuild `8189fs` against new headers (`tools/patch/auto_patch_wifi_bt.sh` shipped via `scp`, runs on-STB). Refreshed `packages/b860h_patch/` to 6.12.114 (`8189fs.ko` vermagic `6.12.114-ophub`, DTB 40925 B patched).

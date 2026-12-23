@@ -8,7 +8,7 @@ and restores /boot/emmc_autoscript from backup.
 No credential is stored in this file: the login password is read from the
 STB_PASSWORD environment variable, or from an interactive prompt.
 Usage:
-  STB_PASSWORD='<stb-password>' python tools/diagnostics/serial_recovery.py [<COM-PORT>]
+  STB_PASSWORD='<stb-password>' python tools/diagnostics/serial/serial_recovery.py [<COM-PORT>]
   (e.g. COM5 on Windows)
 """
 

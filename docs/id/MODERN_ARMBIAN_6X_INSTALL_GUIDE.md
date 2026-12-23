@@ -60,8 +60,8 @@ rm -rf /boot/LOST.DIR /boot/Android /boot/firmware
 
 Untuk menjalankan Linux modern, gunakan build teruji dari proyek **Ophub Amlogic**:
 - **Image Resmi**: `Armbian_26.11.0_amlogic_s905x-b860h_bookworm_6.12.112_server_2026.10.15.img.gz` (Debian 12 Bookworm, Kernel 6.12.112 LTS).
-- **Alat Unduh**: `tools/download_and_prep_image.py` (otomatis mengunduh dan mendekompresi ke `Armbian_b860h.img`).
-- **Alat Flashing Windows**: `tools/flash_sd.py` (menulis langsung ke blok mentah `\\.\PhysicalDriveX` memakai API kernel32 Win32).
+- **Alat Unduh**: `tools/flash/download_image.sh` (otomatis mengunduh dan mendekompresi ke `Armbian_b860h.img`).
+- **Alat Flashing Windows**: `tools/flash/flash_sd.py` (menulis langsung ke blok mentah `\\.\PhysicalDriveX` memakai API kernel32 Win32).
 
 ---
 
@@ -266,12 +266,12 @@ ssh stb-ts    # Akses dari mana saja di luar rumah via Tailscale
 
 | Berkas | Fungsi |
 | :--- | :--- |
-| **`tools/auto_patch_wifi_bt.sh`** | Pengompilasi dan pemasang otomatis driver Wi-Fi RTL8189FS dan pembersih Bluetooth DTB untuk Kernel 6.x. |
-| **`tools/diagnostics/ssh_check.sh`** | Rangkaian diagnostik SSH jarak jauh bawaan (Kernel, RAM, Swap, Suhu, Uptime, Wi-Fi, Tata Letak Penyimpanan, Systemd). |
+| **`tools/patch/auto_patch_wifi_bt.sh`** | Pengompilasi dan pemasang otomatis driver Wi-Fi RTL8189FS dan pembersih Bluetooth DTB untuk Kernel 6.x. |
+| **`tools/diagnostics/ssh/ssh_check.sh`** | Rangkaian diagnostik SSH jarak jauh bawaan (Kernel, RAM, Swap, Suhu, Uptime, Wi-Fi, Tata Letak Penyimpanan, Systemd). |
 | **`tools/diagnostics/*.sh`** | Skrip diagnostik Bash: `check_optimizations.sh`, `check_bluetooth.sh`, `reboot_and_check.sh`, `install_essentials.sh`. |
-| **`tools/optimizations/apply_optimizations.sh`** | Skrip tuning otomatis kernel sysctl, TCP BBR, zram, governor CPU, dan batas journald via SSH. |
-| **`tools/download_image.sh`** | Pengunduh image Armbian Ophub (`curl`) + pendekompresi `.img.gz` (`gunzip`). |
-| **`tools/flash_sd.py`** | Flasher I/O blok mentah Windows langsung via API Win32 ctypes (`\\.\PhysicalDriveX`) — jalankan `python tools/flash_sd.py` sebagai Administrator. |
+| **`tools/system/apply_optimizations.sh`** | Skrip tuning otomatis kernel sysctl, TCP BBR, zram, governor CPU, dan batas journald via SSH. |
+| **`tools/flash/download_image.sh`** | Pengunduh image Armbian Ophub (`curl`) + pendekompresi `.img.gz` (`gunzip`). |
+| **`tools/flash/flash_sd.py`** | Flasher I/O blok mentah Windows langsung via API Win32 ctypes (`\\.\PhysicalDriveX`) — jalankan `python tools/flash/flash_sd.py` sebagai Administrator. |
 | **`boot/meson-gxl-s905x-b860h.dtb`** | Device Tree resmi B860H untuk Linux Kernel 6.x. |
 
 ---
@@ -280,7 +280,7 @@ ssh stb-ts    # Akses dari mana saja di luar rumah via Tailscale
 
 Bila STB menemui masalah bootloader (layar hitam / bootloop) atau butuh monitoring level rendah:
 
-![Pinout UART ZTE B860H](assets/b860h_uart_pinout.png)
+![Pinout UART ZTE B860H](../assets/b860h_uart_pinout.png)
 
 ### Tata Letak Header Pin `X2` (Dekat Lubang Sekrup PCB):
 - **Baris Atas**: **`Gnd`** (Ground) $\to$ Sambungkan ke **GND** USB-TTL.
@@ -290,7 +290,7 @@ Bila STB menemui masalah bootloader (layar hitam / bootloop) atau butuh monitori
 
 ### Monitoring Log Serial Real-time:
 ```bash
-python tools/diagnostics/boot_monitor.py
+python tools/diagnostics/serial/boot_monitor.py
 ```
 *(Baudrate: `115200`, 8N1, otomatis mendeteksi tiap reboot, stempel waktu + vonis stall. `serial_monitor.py` sebagai tee mentah cadangan).*
 
@@ -306,7 +306,7 @@ Bab ini mendokumentasikan temuan level perangkat keras yang kritis dan playbook 
   1. BootROM perangkat keras Amlogic S905X selalu memeriksa slot MicroSD (`MMC 0`) sebelum membaca eMMC (`MMC 1`).
   2. Saat kartu MicroSD diformat dengan perintah Linux `parted mklabel msdos` atau utilitas partisi PC biasa, program tersebut menulis kode bootstrap PC-DOS x86 (`fa b8 00 10...` = instruksi mesin x86 `CLI; MOV AX, 0x1000`) ke byte 0-445 sektor MBR 0.
   3. Karena BootROM S905X berbasis **ARM64 (Cortex-A53)**, ketika prosesor mencoba mengeksekusi byte x86 tersebut, ia langsung mengalami *crash perangkat keras undefined instruction* sebelum sempat mencapai eMMC internal!
-- **Perbaikan Sanitasi Sektor 0** (kini otomatis pada `tools/partition_usb_android.py` saat menyiapkan USB Android, atau manual via Git Bash):
+- **Perbaikan Sanitasi Sektor 0** (kini otomatis pada `tools/flash/partition_usb_android.py` saat menyiapkan USB Android, atau manual via Git Bash):
   ```bash
   # Nolkan byte bootstrap 0-445, jaga tabel partisi + 0x55AA (X = drive SD, CEK DULU!)
   dd if=/dev/zero of=/dev/sdX bs=1 count=446 conv=notrunc
@@ -346,6 +346,6 @@ Bab ini mendokumentasikan temuan level perangkat keras yang kritis dan playbook 
 ### C. Masalah 3: Driver Wi-Fi Offline & Penerapan DTB Pre-Built
 Agar tidak perlu mengunduh header kernel (~70MB) dan kompilasi manual pada STB baru:
   ```bash
-  bash tools/ship_patch.sh stb
+  bash tools/patch/ship_patch.sh stb
   ```
   Wi-Fi langsung aktif dan node hantu Bluetooth dibersihkan dalam **< 2 detik tanpa internet**.

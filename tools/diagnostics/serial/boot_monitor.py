@@ -12,7 +12,7 @@ End states (closed immediately, after a short settle delay):
   STUCK silent        -> fallback: no output at all for --stuck seconds
 
 Usage:
-    python tools/diagnostics/boot_monitor.py [--port <COM-PORT>]
+    python tools/diagnostics/serial/boot_monitor.py [--port <COM-PORT>]
         [--settle 3.0] [--stuck 25] [--kernel-wait 60] [--dir logs]
 """
 import argparse

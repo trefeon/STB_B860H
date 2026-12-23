@@ -3,7 +3,7 @@
 (consolidates test_boot_stock.py, test_bootm.py, boot_android_test.py).
 
 Usage:
-    python tools/diagnostics/test_bootm.py [--port <COM-PORT>] [--image boot.img]
+    python tools/diagnostics/serial/test_bootm.py [--port <COM-PORT>] [--image boot.img]
         [--addr 0x12000000] [--bootargs "root=/dev/sda2 rootwait ..."]
         [--monitor 15]
 

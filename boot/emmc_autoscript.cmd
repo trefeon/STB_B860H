@@ -10,7 +10,7 @@ fatload mmc 1:1 0x11000000 /zImage
 fatload mmc 1:1 0x15000000 /uInitrd
 fatload mmc 1:1 0x1000000 /dtb/amlogic/meson-gxl-s905x-b860h.dtb
 booti 0x11000000 0x15000000 0x01000000
-# Fallback slot: known-good set from tools/snapshot_boot_good.sh. booti returns only on failure, so reaching here means primary failed.
+# Fallback slot: known-good set from tools/system/snapshot_boot_good.sh. booti returns only on failure, so reaching here means primary failed.
 fatload mmc 1:1 0x11000000 /zImage.good
 fatload mmc 1:1 0x15000000 /uInitrd.good
 fatload mmc 1:1 0x1000000 /dtb/amlogic/meson-gxl-s905x-b860h.dtb.good

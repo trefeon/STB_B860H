@@ -57,8 +57,8 @@ rm -rf /boot/LOST.DIR /boot/Android /boot/firmware
 
 To run modern Linux, use the tested build from the **Ophub Amlogic** project:
 - **Official Image**: `Armbian_26.11.0_amlogic_s905x-b860h_bookworm_6.12.112_server_2026.10.15.img.gz` (Debian 12 Bookworm, Kernel 6.12.112 LTS).
-- **Download Tool**: `tools/download_image.sh` (downloads + decompresses to `Armbian_b860h.img` in the current directory, or a directory you pass).
-- **Windows Flashing Tool**: `tools/flash_sd.py` (writes directly to the raw block `\\.\PhysicalDriveX` using the ctypes kernel32 API).
+- **Download Tool**: `tools/flash/download_image.sh` (downloads + decompresses to `Armbian_b860h.img` in the current directory, or a directory you pass).
+- **Windows Flashing Tool**: `tools/flash/flash_sd.py` (writes directly to the raw block `\\.\PhysicalDriveX` using the ctypes kernel32 API).
 
 ---
 
@@ -263,12 +263,12 @@ ssh stb-ts    # Access from anywhere outside the home via Tailscale (<TAILSCALE-
 
 | File | Function |
 | :--- | :--- |
-| **`tools/auto_patch_wifi_bt.sh`** | Auto-compiler and installer for the RTL8189FS Wi-Fi driver and DTB Bluetooth cleaner for Kernel 6.x. |
-| **`tools/diagnostics/ssh_check.sh`** | Native SSH remote diagnostic suite (Kernel, RAM, Swap, Temperature, Uptime, Wi-Fi, Storage Layout, Systemd). |
+| **`tools/patch/auto_patch_wifi_bt.sh`** | Auto-compiler and installer for the RTL8189FS Wi-Fi driver and DTB Bluetooth cleaner for Kernel 6.x. |
+| **`tools/diagnostics/ssh/ssh_check.sh`** | Native SSH remote diagnostic suite (Kernel, RAM, Swap, Temperature, Uptime, Wi-Fi, Storage Layout, Systemd). |
 | **`tools/diagnostics/*.sh`** | Bash diagnostic scripts: `check_optimizations.sh`, `check_bluetooth.sh`, `reboot_and_check.sh`, `install_essentials.sh`. |
-| **`tools/optimizations/apply_optimizations.sh`** | Automated tuning script for kernel sysctl, TCP BBR, zram, CPU governor, and journald limits via SSH. |
-| **`tools/download_image.sh`** | Ophub Armbian image downloader (`curl`) + `.img.gz` decompressor (`gunzip`). |
-| **`tools/flash_sd.py`** | Windows direct raw-disk block I/O flasher via the Win32 ctypes API (`\\.\PhysicalDriveX`) — run `python tools/flash_sd.py` as Administrator. |
+| **`tools/system/apply_optimizations.sh`** | Automated tuning script for kernel sysctl, TCP BBR, zram, CPU governor, and journald limits via SSH. |
+| **`tools/flash/download_image.sh`** | Ophub Armbian image downloader (`curl`) + `.img.gz` decompressor (`gunzip`). |
+| **`tools/flash/flash_sd.py`** | Windows direct raw-disk block I/O flasher via the Win32 ctypes API (`\\.\PhysicalDriveX`) — run `python tools/flash/flash_sd.py` as Administrator. |
 | **`boot/meson-gxl-s905x-b860h.dtb`** | Official B860H Device Tree for Linux Kernel 6.x. |
 
 ---
@@ -287,7 +287,7 @@ If the STB hits a bootloader problem (black screen / bootloop) or needs low-leve
 
 ### Real-time Serial Log Monitoring:
 ```bash
-python tools/diagnostics/boot_monitor.py
+python tools/diagnostics/serial/boot_monitor.py
 ```
 *(Baudrate: `115200`, 8N1, automatically detects each reboot, timestamps + stall verdict. `serial_monitor.py` as the raw tee fallback).*
 
@@ -303,7 +303,7 @@ This chapter documents critical hardware-level findings and the troubleshooting 
   1. The Amlogic S905X hardware BootROM always checks the MicroSD slot (`MMC 0`) before reading eMMC (`MMC 1`).
   2. When the MicroSD card is formatted with the Linux `parted mklabel msdos` command or an ordinary PC partitioning utility, that program writes PC-DOS x86 bootstrap code (`fa b8 00 10...` = x86 machine instructions `CLI; MOV AX, 0x1000`) to bytes 0-445 of MBR sector 0.
   3. Because the S905X BootROM is **ARM64 (Cortex-A53)** based, when the processor tries to execute those x86 bytes, it immediately suffers an *undefined instruction hardware crash* before ever reaching the internal eMMC!
-- **Sector 0 Sanitization Fix** (now automatic in `tools/partition_usb_android.py` when preparing Android USB, or manual via Git Bash):
+- **Sector 0 Sanitization Fix** (now automatic in `tools/flash/partition_usb_android.py` when preparing Android USB, or manual via Git Bash):
   ```bash
   # Zero bootstrap bytes 0-445, keep the partition table + 0x55AA (X = SD drive, CHECK FIRST!)
   dd if=/dev/zero of=/dev/sdX bs=1 count=446 conv=notrunc
@@ -343,6 +343,6 @@ This chapter documents critical hardware-level findings and the troubleshooting 
 ### C. Issue 3: Offline Wi-Fi Driver & Pre-Built DTB Deployment
 To avoid downloading kernel headers (~70MB) and manual compilation on a new STB:
   ```bash
-  bash tools/ship_patch.sh stb
+  bash tools/patch/ship_patch.sh stb
   ```
   Wi-Fi becomes active immediately and the Bluetooth phantom node is cleaned up in **< 2 seconds with no internet**.

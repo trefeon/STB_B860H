@@ -58,9 +58,9 @@ This box runs:
 
 Best practice before flashing — verify, then write:
 ```bash
-bash tools/download_image.sh          # curl + gunzip -> ./Armbian_b860h.img (or pass a dest dir)
+bash tools/flash/download_image.sh          # curl + gunzip -> ./Armbian_b860h.img (or pass a dest dir)
 # script auto-verifies sha256 when upstream publishes a .sha256 file
-python tools/flash_sd.py             # Run as Administrator (Win32 raw write)
+python tools/flash/flash_sd.py             # Run as Administrator (Win32 raw write)
 ```
 Alternatives: BalenaEtcher / Rufus with the same `.img`.
 Always keep the installer card intact until the eMMC system is proven
@@ -144,11 +144,11 @@ phantom Broadcom-BT node that hangs boot 15 s. One command from the laptop,
 no STB-side compile needed:
 
 ```bash
-bash tools/ship_patch.sh stb
+bash tools/patch/ship_patch.sh stb
 ```
 
-What it does (`tools/auto_patch_wifi_bt.sh` + `packages/b860h_patch/`):
-- Installs prebuilt `8189fs.ko` (3.05 MB) for kernel 6.12.112.
+What it does (`tools/patch/auto_patch_wifi_bt.sh` + `packages/b860h_patch/`):
+- Installs prebuilt `8189fs.ko` (3.05 MB) for kernel `6.12.114-ophub`, or automatically compiles on-device for newer kernels (Debian 13 Trixie `6.12.y` / `6.18.y`) — see [WIFI_PATCH_GUIDE.md](WIFI_PATCH_GUIDE.md).
 - Installs `meson-gxl-s905x-b860h.dtb` (40.8 KB) with the phantom BT node disabled.
 - Wi-Fi comes up in < 2 s with no internet traffic.
 
@@ -187,7 +187,7 @@ run the five lines above manually, then inspect.
 
 ## 7. HDMI console policy (headless-light by default)
 
-`tools/hdmi-console.sh` + udev rule `tools/99-hdmi-console.rules`,
+`tools/system/hdmi-console.sh` + udev rule `tools/system/99-hdmi-console.rules`,
 installed at `/usr/local/bin/hdmi-console.sh` and
 `/etc/udev/rules.d/99-hdmi-console.rules`, plus oneshot unit
 `hdmi-console-boot.service` so the policy also applies at boot.
@@ -205,7 +205,7 @@ installed at `/usr/local/bin/hdmi-console.sh` and
   STA (`wlan0`, home Wi-Fi) and AP run concurrently on the single RTL8189FS
   radio — verified working.
 - Default state: hotspot **off** (`autoconf=no`). Emergency coverage is
-  automatic: `tools/hotspot-failover.sh` (every 1 min via
+  automatic: `tools/system/hotspot-failover.sh` (every 1 min via
   `hotspot-failover.{service,timer}`) brings the AP up after two consecutive
   failed uplink pings and takes it down when the uplink returns.
 - Emergency SSH while the LAN is down: join `B860H-AP` (password
@@ -223,7 +223,7 @@ installed at `/usr/local/bin/hdmi-console.sh` and
   governor, SD scheduler `none` (udev-persistent), eMMC `mq-deadline`,
   swappiness 100 (correct with zram as primary swap), Bluetooth stack masked
   (no BT hardware on this board).
-- Applied via `tools/optimizations/apply_optimizations.sh`;
+- Applied via `tools/system/apply_optimizations.sh`;
   host-specific deltas live in `/etc/sysctl.d/99-server-opt.conf`,
   `/etc/udev/rules.d/60-iosched.rules`, `/etc/systemd/journald.conf.d/`.
 
@@ -244,7 +244,7 @@ installed at `/usr/local/bin/hdmi-console.sh` and
 
 Monitor any boot live from the laptop:
 ```bash
-python tools/diagnostics/boot_monitor.py --dir logs
+python tools/diagnostics/serial/boot_monitor.py --dir logs
 ```
 It auto-detects each reboot, timestamps every line, and closes each boot log
 with a verdict (`OK login t+...`, `STOPPED at U-Boot prompt`, `STUCK ...`).
@@ -257,14 +257,14 @@ with a verdict (`OK login t+...`, `STOPPED at U-Boot prompt`, `STUCK ...`).
   (`cat -A` the file first: lines must end `$`, never `^M$`).
 - **Never send U-Boot `${...}` through string-based SSH tools** — they can be
   eaten before reaching U-Boot. Use literal commands or a serial session
-  (`tools/diagnostics/uboot_interactive.py`, `auto_restore_linux.py`).
+  (`tools/diagnostics/serial/uboot_interactive.py`, `auto_restore_linux.py`).
 - Keep the SD card as one ext4 partition; never put a bootloader on it.
-- `packages/b860h_patch/` is the offline patch bundle; `tools/ship_patch.sh`
+- `packages/b860h_patch/` is the offline patch bundle; `tools/patch/ship_patch.sh`
   deploys it. `tools/vendor/` holds the opaque Amlogic `ampack.exe`.
 - Full repo conventions: bash+ssh for STB commands, Python only for
   serial-UART, binary parsing, or Windows raw-disk I/O.
 - Kernel update SOP (`armbian-update -k <ver> -u stable`): updater needs
   `setenv initrd_addr 0x15000000` in `/boot/emmc_autoscript.cmd` (present
   since 2026-10-26); on reinstall use `-b no` (backup already in `/ddbr`);
-  after every update re-patch DTB + rebuild `8189fs` (`tools/ship_patch.sh`
+  after every update re-patch DTB + rebuild `8189fs` (`tools/patch/ship_patch.sh`
   flow), then reboot and verify `wlan0`. Details: `SUMMARY_OF_WORK.md` §8.

@@ -1,5 +1,5 @@
-> Terjemahan Bahasa Indonesia dari ../armbian_build_preparation.md (English canonical).
-> Kembali ke dokumen Inggris: [armbian_build_preparation.md](../armbian_build_preparation.md)
+> Terjemahan Bahasa Indonesia dari ../ARMBIAN_BUILD_PREPARATION.md (English canonical).
+> Kembali ke dokumen Inggris: [ARMBIAN_BUILD_PREPARATION.md](../ARMBIAN_BUILD_PREPARATION.md)
 
 # Panduan Mulai Cepat Framework Build Armbian
 

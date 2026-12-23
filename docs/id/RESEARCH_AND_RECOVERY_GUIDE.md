@@ -52,7 +52,7 @@ Suntikan dibagi menjadi dua operasi:
 | <-- Tertulis (dd 1)->| Tetap Utuh         |   | <-- Tertulis (dd 2) -------->|
 ```
 
-Pada python, ini diimplementasikan di [patch_uboot.py](../../tools/patch_uboot.py):
+Pada python, ini diimplementasikan di [patch_uboot.py](../../tools/patch/patch_uboot.py):
 
 ```python
 # Tulis kode bootstrap
@@ -86,7 +86,7 @@ Kami menambal berkas image kernel (`/Image` pada partisi boot FAT32) dengan memo
 * **Nilai Patch**: `0x1080000` (16,5 MB).
 * **String Hex**: `00 00 08 01 00 00 00 00`
 
-Setelah dipatch, U-Boot merelokasi kernel ke `0x01080000`, melewati wilayah memori aman dan memungkinkan kernel boot normal. Ini diimplementasikan di [patch_image_header.py](../../tools/patch_image_header.py).
+Setelah dipatch, U-Boot merelokasi kernel ke `0x01080000`, melewati wilayah memori aman dan memungkinkan kernel boot normal. Ini diimplementasikan di [patch_image_header.py](../../tools/patch/patch_image_header.py).
 
 ---
 
@@ -111,7 +111,7 @@ Kami menambal DTB terkompilasi (`/dtb/amlogic/meson-gxl-s905x-p212.dtb`) untuk m
   * **Dipatch**: `00 00 00 15 00 00 00 4c 00 00 00 01` (Pin 76 / `0x4c`)
 * **Offset Berkas**: `28280` (dapat berbeda tergantung build DTB, tetapi dapat ditemukan dinamis dengan mencari sekuens byte).
 
-Ini diimplementasikan di [patch_dtb.py](../../tools/patch_dtb.py).
+Ini diimplementasikan di [patch_dtb.py](../../tools/patch/patch_dtb.py).
 
 ---
 
@@ -152,7 +152,7 @@ Ikuti langkah persis ini bila kartu SD Anda rusak atau Anda perlu membuat yang b
 
 ### Langkah 2: Suntikkan Bootloader Kustom
 
-1. Jalankan [patch_uboot.py](../../tools/patch_uboot.py) (atau [`do_dd.sh`](../../tools/do_dd.sh)) dengan target berkas image output atau drive kartu SD mentah. Ini menyuntikkan `firmware/uboot_HG680P-sdboot.bin` sambil menjaga tabel partisi aman.
+1. Jalankan [patch_uboot.py](../../tools/patch/patch_uboot.py) (atau [`do_dd.sh`](../../tools/patch/do_dd.sh)) dengan target berkas image output atau drive kartu SD mentah. Ini menyuntikkan `firmware/uboot_HG680P-sdboot.bin` sambil menjaga tabel partisi aman.
 
 ### Langkah 3: Konfigurasi `uEnv.txt` & Salin Autoscript
 
@@ -174,8 +174,8 @@ Mount partisi `BOOT` pada kartu SD:
 
 Jalankan skrip pembantu berikut untuk menambal berkas langsung pada partisi kartu SD yang ter-mount:
 
-1. Jalankan [patch_image_header.py](../../tools/patch_image_header.py) untuk mengatur offset teks `BOOT:\Image` menjadi `0x1080000`.
-2. Jalankan [patch_dtb.py](../../tools/patch_dtb.py) untuk mengubah pin reset GPIO Wi-Fi pada `BOOT:\dtb\amlogic\meson-gxl-s905x-p212.dtb` menjadi pin `76`.
+1. Jalankan [patch_image_header.py](../../tools/patch/patch_image_header.py) untuk mengatur offset teks `BOOT:\Image` menjadi `0x1080000`.
+2. Jalankan [patch_dtb.py](../../tools/patch/patch_dtb.py) untuk mengubah pin reset GPIO Wi-Fi pada `BOOT:\dtb\amlogic\meson-gxl-s905x-p212.dtb` menjadi pin `76`.
 
 ### Langkah 5: Boot dan Atasi Hang Wi-Fi Boot Pertama
 
@@ -191,7 +191,7 @@ Jalankan skrip pembantu berikut untuk menambal berkas langsung pada partisi kart
 
 Untuk debugging perangkat keras level rendah dan membaca output BootROM/U-Boot serial secara real-time:
 
-![Pinout UART ZTE B860H](assets/b860h_uart_pinout.png)
+![Pinout UART ZTE B860H](../assets/b860h_uart_pinout.png)
 
 ### Spesifikasi Header:
 - **Label Header pada PCB**: `X2` (terletak tepat di samping lubang sekrup dudukan motherboard).
@@ -211,4 +211,4 @@ Untuk debugging perangkat keras level rendah dan membaca output BootROM/U-Boot s
 - **Paritas**: `None`
 - **Bit Stop**: `1`
 - **Kontrol Alir**: `None` (8N1)
-- **Perintah**: Jalankan `python tools/diagnostics/serial_monitor.py` (otomatis mendeteksi serial CH340).
+- **Perintah**: Jalankan `python tools/diagnostics/serial/serial_monitor.py` (otomatis mendeteksi serial CH340).

@@ -151,7 +151,7 @@ dd if=firmware/uboot_HG680P-sdboot.bin of=/dev/sdX conv=fsync,notrunc bs=512 ski
 
 Flag `conv=notrunc` mencegah penghapusan partisi OS di luar wilayah bootloader. Tabel partisi pada byte 442-511 sengaja dibiarkan utuh.
 
-Ini diotomasi oleh [`tools/patch_uboot.py`](../../tools/patch_uboot.py) dan [`tools/do_dd.sh`](../../tools/do_dd.sh).
+Ini diotomasi oleh [`tools/patch/patch_uboot.py`](../../tools/patch/patch_uboot.py) dan [`tools/patch/do_dd.sh`](../../tools/patch/do_dd.sh).
 
 ### Mengapa `uboot_HG680P-sdboot.bin` Berfungsi pada B860H
 
@@ -244,7 +244,7 @@ Offset 0x38 (4B): magic = 0x644D5241 ("ARM\x64")
 Kami menulis `0x0000000001080000` (LE) pada offset 8, mengatur `text_offset = 0x1080000` (16,5MB):
 
 ```python
-# tools/patch_image_header.py
+# tools/patch/patch_image_header.py
 TEXT_OFFSET_ADDR = 8
 NEW_TEXT_OFFSET  = 0x1080000
 struct.pack_into('<Q', data, TEXT_OFFSET_ADDR, NEW_TEXT_OFFSET)
@@ -287,12 +287,12 @@ Properti `reset-gpios` pada DTB terkompilasi dienkode sebagai tiga word 32-bit b
 Kami menemukan sekuens 12-byte ini pada offset berkas `28280` dan menimpa hanya byte pin-nya:
 
 ```python
-# tools/patch_dtb.py
+# tools/patch/patch_dtb.py
 OLD = b'\x00\x00\x00\x15\x00\x00\x00\x55\x00\x00\x00\x01'
 NEW = b'\x00\x00\x00\x15\x00\x00\x00\x4c\x00\x00\x00\x01'
 ```
 
-> Offset `28280` ditemukan memakai `tools/diagnostics/find_gpio_offset.py`. Ia dapat berbeda antar build DTB, sehingga skrip pencari dinamis disediakan.
+> Offset `28280` ditemukan memakai `tools/diagnostics/inspect/find_gpio_offset.py`. Ia dapat berbeda antar build DTB, sehingga skrip pencari dinamis disediakan.
 
 ---
 
@@ -343,11 +343,11 @@ Power On
 | # | Aksi | Skrip |
 |---|---|---|
 | 1 | Flash image Armbian `aml-s9xx-box` ke SD | Rufus / BalenaEtcher |
-| 2 | Suntikkan U-Boot ke sektor mentah SD | `python tools/patch_uboot.py` |
+| 2 | Suntikkan U-Boot ke sektor mentah SD | `python tools/patch/patch_uboot.py` |
 | 3 | Salin `boot/aml_autoscript` ke akar partisi BOOT SD | Manual |
 | 4 | Buat `uEnv.txt` pada partisi BOOT SD | Lihat `docs/RESEARCH_AND_RECOVERY_GUIDE.md §6` |
-| 5 | Patch kernel `Image`: text_offset 0x0 → 0x1080000 | `python tools/patch_image_header.py` |
-| 6 | Patch DTB: pin reset GPIO Wi-Fi 85 → 76 | `python tools/patch_dtb.py` |
+| 5 | Patch kernel `Image`: text_offset 0x0 → 0x1080000 | `python tools/patch/patch_image_header.py` |
+| 6 | Patch DTB: pin reset GPIO Wi-Fi 85 → 76 | `python tools/patch/patch_dtb.py` |
 | 7 | Sambungkan adapter UART TTL (115200 bps), nyalakan | Perangkat keras |
 | 8 | Bila Wi-Fi hang: `armbian-config` → kembalikan default jaringan | SSH/Serial |
 

@@ -94,7 +94,7 @@ Unit perangkat keras ZTE ZXV10 B860H baru yang sehat diperoleh untuk menggantika
 
 ### B. Penerapan Armbian 6.12 LTS Modern
 - **Image Terpilih**: `Armbian_26.11.0_amlogic_s905x-b860h_bookworm_6.12.112_server_2026.10.15` (Debian 12 Bookworm, Kernel 6.12.112 LTS oleh Ophub).
-- **Flashing Turnkey via Windows**: Menulis `tools/download_and_prep_image.py` (mengunduh dan mendekompresi image mentah 3,5GB) dan `tools/flash_sd.py` (penulisan blok langsung via API Win32 ctypes ke drive fisik pada level kilobyte per detik dua digit).
+- **Flashing Turnkey via Windows**: Menulis `tools/flash/download_image.sh` (mengunduh dan mendekompresi image mentah 3,5GB) dan `tools/flash/flash_sd.py` (penulisan blok langsung via API Win32 ctypes ke drive fisik pada level kilobyte per detik dua digit).
 - **Perbaikan Timeout Initramfs**: Mengatasi `ALERT! UUID=... tidak ada` dengan mengonfigurasi `root=LABEL=ROOTFS rootdelay=10` pada `uEnv.txt`.
 
 ### C. Migrasi Penuh ke eMMC (`armbian-install`)
@@ -122,14 +122,14 @@ Unit perangkat keras ZTE ZXV10 B860H baru yang sehat diperoleh untuk menggantika
 - Menambahkan `<user>` ke grup `docker` agar eksekusi container tanpa kata sandi.
 
 ### C. Failover Wi-Fi & Routing Jaringan
-- Memperbaiki driver out-of-tree Realtek RTL8189FS untuk Kernel Linux 6.12 via `tools/auto_patch_wifi_bt.sh` dan menonaktifkan Bluetooth Broadcom hantu pada DTB.
+- Memperbaiki driver out-of-tree Realtek RTL8189FS untuk Kernel Linux 6.12 via `tools/patch/auto_patch_wifi_bt.sh` dan menonaktifkan Bluetooth Broadcom hantu pada DTB.
 - Mengonfigurasi routing failover otomatis: Ethernet `eth0` pada `metric 100` (Primer 100 Mbps) dan Wi-Fi `wlan0` pada `metric 600` (cadangan mulus, `powersave: off`).
 
 ### D. Tailscale Mesh & SSH Bawaan Tanpa Kata Sandi
 - Memasang Tailscale pada STB (`<TAILSCALE-IP>`) yang tersambung ke `<your-tailnet>.ts.net`.
 - Mendaftarkan kunci publik ED25519 Windows ke `authorized_keys` STB.
 - Menambahkan pintasan pada `~/.ssh/config` (`ssh stb`, `ssh stb-wifi`, `ssh stb-ts` dengan HostName placeholder masing-masing).
-- Memigrasi seluruh perkakas diagnostik dan optimasi dari Python/Paramiko ke skrip Bash bawaan (`tools/diagnostics/*.sh`, `tools/optimizations/*.sh`), menghilangkan dependensi Python eksternal.
+- Memigrasi seluruh perkakas diagnostik dan optimasi dari Python/Paramiko ke skrip Bash bawaan (`tools/diagnostics/*.sh`, `tools/system/*.sh`), menghilangkan dependensi Python eksternal.
 
 ---
 
@@ -137,7 +137,7 @@ Unit perangkat keras ZTE ZXV10 B860H baru yang sehat diperoleh untuk menggantika
 
 ### A. Jebakan Crash MBR x86 pada MicroSD
 - **Masalah**: Saat memformat kartu MicroSD dengan `parted mklabel msdos`, kode mesin bootstrap x86 standar ditulis ke sektor 0 (byte 0–445). Karena BootROM perangkat keras Amlogic memprioritaskan slot MicroSD di atas eMMC, prosesor ARM64 Cortex-A53 mencoba mengeksekusi instruksi x86, memicu crash instruksi ilegal sebelum eMMC terprobe.
-- **Perbaikan**: Nolkan byte 0–445 sambil menjaga tabel partisi (byte 446–509) dan tanda `0x55AA`, memungkinkan fallback bersih BootROM ke eMMC (awalnya `tools/sanitize_sd_mbr.py`, kini dilipat ke `tools/partition_usb_android.py`; padanan manual: `dd if=/dev/zero of=/dev/sdX bs=1 count=446 conv=notrunc`).
+- **Perbaikan**: Nolkan byte 0–445 sambil menjaga tabel partisi (byte 446–509) dan tanda `0x55AA`, memungkinkan fallback bersih BootROM ke eMMC (awalnya `tools/sanitize_sd_mbr.py`, kini dilipat ke `tools/flash/partition_usb_android.py`; padanan manual: `dd if=/dev/zero of=/dev/sdX bs=1 count=446 conv=notrunc`).
 
 ### B. Resolusi NVRAM `bootcmd` U-Boot eMMC
 - **Masalah**: Skrip `armbian-install` mengisi partisi boot FAT32 (`mmc 1:1`), tetapi membiarkan lingkungan NVRAM U-Boot vendor (`0x3ee00000`) tak tersentuh (`bootcmd=run storeboot`). Pada cold boot, U-Boot jatuh ke prompt interaktif `gxl_p212_v1#` karena kernel Android hilang, menyebabkan layar hitam persisten pada HDMI.
@@ -153,7 +153,7 @@ Unit perangkat keras ZTE ZXV10 B860H baru yang sehat diperoleh untuk menggantika
 - Mengekstrak biner produksi yang telah teruji langsung dari STB live:
   - `packages/b860h_patch/8189fs.ko` (3,05 MB)
   - `packages/b860h_patch/meson-gxl-s905x-b860h.dtb` (40,8 KB)
-- Membuat instalasi turnkey `packages/b860h_patch/install.sh` dan skrip penerapan host `tools/ship_patch.sh` untuk patching Wi-Fi & Bluetooth offline instan pada unit yang baru dipasang tanpa mengunduh atau mengompilasi.
+- Membuat instalasi turnkey `packages/b860h_patch/install.sh` dan skrip penerapan host `tools/patch/ship_patch.sh` untuk patching Wi-Fi & Bluetooth offline instan pada unit yang baru dipasang tanpa mengunduh atau mengompilasi.
 
 ---
 
@@ -174,4 +174,4 @@ Unit perangkat keras ZTE ZXV10 B860H baru yang sehat diperoleh untuk menggantika
 - Percobaan pertama bisa gagal sementara pada cek `curl github.com`-nya (tanpa skema) — coba ulang biasanya berhasil.
 - `update_initrd_addr` gagal keras bila `/boot/emmc_autoscript.cmd` kekurangan `setenv initrd_addr`: ditambahkan baris kompat `setenv initrd_addr 0x15000000` (tak dipakai saat boot, alamat literal tidak berubah) ke `boot/emmc_autoscript.cmd` + kembaran STB, dikompilasi ulang di-STB via `mkimage`.
 - Path instal ulang butuh `-b no` (langkah cadangan mencari berkas `-6.12.112` yang tergantikan); cadangan penuh sudah ada di `/ddbr/backup/6.12.112`.
-- Wajib pasca-pembaruan: patch ulang DTB (stok kembali, node BT hantu kembali) + bangun ulang `8189fs` terhadap header baru (`tools/auto_patch_wifi_bt.sh` dikirim via `scp`, berjalan di-STB). Menyegarkan `packages/b860h_patch/` ke 6.12.114 (`8189fs.ko` vermagic `6.12.114-ophub`, DTB 40925 B terpatch).
+- Wajib pasca-pembaruan: patch ulang DTB (stok kembali, node BT hantu kembali) + bangun ulang `8189fs` terhadap header baru (`tools/patch/auto_patch_wifi_bt.sh` dikirim via `scp`, berjalan di-STB). Menyegarkan `packages/b860h_patch/` ke 6.12.114 (`8189fs.ko` vermagic `6.12.114-ophub`, DTB 40925 B terpatch).

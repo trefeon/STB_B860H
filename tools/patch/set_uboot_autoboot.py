@@ -4,7 +4,7 @@ Automatically connects to ZTE B860H U-Boot prompt over USB serial (CH340/COM)
 and commits the permanent autoboot command to eMMC NVRAM via saveenv.
 
 Usage:
-  python tools/set_uboot_autoboot.py [--port <COM-PORT>] [--baud 115200]
+  python tools/patch/set_uboot_autoboot.py [--port <COM-PORT>] [--baud 115200]
   (e.g. --port COM5 on Windows; auto-detects CH340/CP210/FTDI adapters when omitted)
 """
 

@@ -1,20 +1,34 @@
-> Terjemahan Bahasa Indonesia dari INDEX (English canonical: tidak ada; indeks khusus-ID).
-> Kembali ke dokumen Inggris: [README.md](../../README.md) · [docs/](../)
+> Terjemahan Bahasa Indonesia dari [docs/INDEX.md](../INDEX.md).
+> Kembali ke dokumen Inggris: [README.md](../../README.md) · [docs/INDEX.md](../INDEX.md)
 
 # Indeks Dokumentasi Bahasa Indonesia
 
-Seluruh berkas di direktori ini adalah cermin Bahasa Indonesia dari dokumen Inggris kanonis. Nama berkas dipertahankan identik agar mudah di-diff; isi diterjemahkan ke Bahasa Indonesia yang natural. Blok kode, perintah, nama DTB/U-Boot, ID model, dan nama berkas dibiarkan apa adanya (verbatim). Nilai privat telah diganti placeholder bentuk `<...>` — isi dengan nilai milik Anda sendiri.
+Seluruh berkas di direktori ini merupakan cermin Bahasa Indonesia dari dokumen Inggris kanonis. Nama berkas dipertahankan identik agar mudah di-diff; blok kode, perintah, nama DTB/U-Boot, ID model, dan path dipertahankan apa adanya. Nilai privat menggunakan placeholder `<...>`.
 
-| Dokumen ID | Dokumen Inggris | Deskripsi satu baris |
+## Mulai Cepat & Penyiapan Server
+
+| Dokumen ID | Dokumen Inggris | Ringkasan |
 |---|---|---|
-| [README.id.md](README.id.md) | [README.md](../../README.md) | Gambaran umum repositori dan mulai cepat instalasi Armbian modern serta bypass eMMC. |
-| [MODERN_ARMBIAN_6X_INSTALL_GUIDE.md](MODERN_ARMBIAN_6X_INSTALL_GUIDE.md) | [MODERN_ARMBIAN_6X_INSTALL_GUIDE.md](../MODERN_ARMBIAN_6X_INSTALL_GUIDE.md) | Panduan lengkap instalasi Armbian modern, pembersihan PPPwn, migrasi eMMC, dan MicroSD sebagai penyimpanan. |
-| [SELF_HEALING_BOOT.md](SELF_HEALING_BOOT.md) | [SELF_HEALING_BOOT.md](../SELF_HEALING_BOOT.md) | Tinjauan boot mandiri-pulih: peta SPOF rantai boot dan SOP pembaruan wajib. |
-| [STB_B860H_FULL_SETUP_GUIDE.md](STB_B860H_FULL_SETUP_GUIDE.md) | [STB_B860H_FULL_SETUP_GUIDE.md](../STB_B860H_FULL_SETUP_GUIDE.md) | Panduan penyiapan server lengkap box ini dari flashing hingga auto-patch. |
-| [SUMMARY_OF_WORK.md](SUMMARY_OF_WORK.md) | [SUMMARY_OF_WORK.md](../SUMMARY_OF_WORK.md) | Ringkasan seluruh investigasi, perbaikan arsitektural, dan insiden pembaruan kernel. |
-| [RESEARCH_AND_RECOVERY_GUIDE.md](RESEARCH_AND_RECOVERY_GUIDE.md) | [RESEARCH_AND_RECOVERY_GUIDE.md](../RESEARCH_AND_RECOVERY_GUIDE.md) | Panduan teknis dan runbook pemulihan boot langsung dari MicroSD untuk eMMC mati. |
-| [PERMANENT_SD_BOOT_GUIDE.md](PERMANENT_SD_BOOT_GUIDE.md) | [PERMANENT_SD_BOOT_GUIDE.md](../PERMANENT_SD_BOOT_GUIDE.md) | Panduan modifikasi perangkat keras agar BootROM otomatis boot dari kartu SD. |
-| [EMMC_BYPASS_RESEARCH.md](EMMC_BYPASS_RESEARCH.md) | [EMMC_BYPASS_RESEARCH.md](../EMMC_BYPASS_RESEARCH.md) | Riset mendalam BootROM, rantai ATF, suntikan sektor, relokasi kernel, dan patch DTB. |
-| [armbian_build_preparation.md](armbian_build_preparation.md) | [armbian_build_preparation.md](../armbian_build_preparation.md) | Panduan mulai cepat framework build Armbian dan konfigurasi papan `aml-s9xx-box`. |
+| [README.id.md](README.id.md) | [README.md](../../README.md) | Gambaran umum repo, matriks kompatibilitas Debian 12/13, dan mulai cepat. |
+| [STB_B860H_FULL_SETUP_GUIDE.md](STB_B860H_FULL_SETUP_GUIDE.md) | [STB_B860H_FULL_SETUP_GUIDE.md](../STB_B860H_FULL_SETUP_GUIDE.md) | Panduan penyiapan server produksi lengkap dari flashing sampai auto-patch dan optimasi. |
+| [MODERN_ARMBIAN_6X_INSTALL_GUIDE.md](MODERN_ARMBIAN_6X_INSTALL_GUIDE.md) | [MODERN_ARMBIAN_6X_INSTALL_GUIDE.md](../MODERN_ARMBIAN_6X_INSTALL_GUIDE.md) | Panduan instalasi Armbian modern, pembersihan PPPwn, migrasi eMMC, dan MicroSD sebagai penyimpanan. |
+| [WIFI_PATCH_GUIDE.md](WIFI_PATCH_GUIDE.md) | [WIFI_PATCH_GUIDE.md](../WIFI_PATCH_GUIDE.md) | Panduan patch driver Wi-Fi RTL8189FS & DTB BT hantu untuk **Debian 12 Bookworm & Debian 13 Trixie** (Kernel 6.12 & 6.18+). |
+| [SELF_HEALING_BOOT.md](SELF_HEALING_BOOT.md) | [SELF_HEALING_BOOT.md](../SELF_HEALING_BOOT.md) | Peta SPOF rantai boot, slot cadangan `.good`, dan SOP pembaruan kernel wajib. |
 
-Catatan placeholder: `<user>` = nama pengguna operator Anda; `<stb-password>` = kata sandi STB (buat sendiri); `<hotspot-password>` = kata sandi AP darurat; `<STB-LAN-IP>` / `<STB-WIFI-IP>` / `<TAILSCALE-IP>` = alamat IP Anda (contoh `192.168.1.100`); `<your-tailnet>.ts.net` = tailnet Tailscale Anda; `<COM-PORT>` = port serial Anda (mis. COM5 di Windows); `<repo-checkout>` = lokasi checkout repo Anda. Alamat `192.168.50.1/24` dipertahankan apa adanya karena itu default contoh AP perangkat.
+## Referensi Tools & Build
+
+| Dokumen ID | Dokumen Inggris | Ringkasan |
+|---|---|---|
+| [TOOLS_REFERENCE.md](TOOLS_REFERENCE.md) | [TOOLS_REFERENCE.md](../TOOLS_REFERENCE.md) | Katalog lengkap seluruh script di `tools/` beserta argumen CLI dan variabel environment. |
+| [ARMBIAN_BUILD_PREPARATION.md](ARMBIAN_BUILD_PREPARATION.md) | [ARMBIAN_BUILD_PREPARATION.md](../ARMBIAN_BUILD_PREPARATION.md) | Panduan mulai cepat framework build Armbian (`aml-s9xx-box`). |
+
+## Pemulihan eMMC Mati & Riset Hardware
+
+| Dokumen ID | Dokumen Inggris | Ringkasan |
+|---|---|---|
+| [PERMANENT_SD_BOOT_GUIDE.md](PERMANENT_SD_BOOT_GUIDE.md) | [PERMANENT_SD_BOOT_GUIDE.md](../PERMANENT_SD_BOOT_GUIDE.md) | Panduan bypass boot permanen dari kartu SD untuk unit dengan eMMC mati. |
+| [RESEARCH_AND_RECOVERY_GUIDE.md](RESEARCH_AND_RECOVERY_GUIDE.md) | [RESEARCH_AND_RECOVERY_GUIDE.md](../RESEARCH_AND_RECOVERY_GUIDE.md) | Runbook teknis pemulihan boot langsung dari MicroSD dan triase UART. |
+| [EMMC_BYPASS_RESEARCH.md](EMMC_BYPASS_RESEARCH.md) | [EMMC_BYPASS_RESEARCH.md](../EMMC_BYPASS_RESEARCH.md) | Riset mendalam BootROM, rantai ATF, injeksi U-Boot, relokasi kernel (`ESR 0x96000210`), dan patch GPIO 76 DTB. |
+| [SUMMARY_OF_WORK.md](SUMMARY_OF_WORK.md) | [SUMMARY_OF_WORK.md](../SUMMARY_OF_WORK.md) | Log kronologis investigasi, arsitektur, dan insiden pembaruan kernel. |
+
+Catatan placeholder: `<user>` = nama pengguna Linux Anda; `<stb-password>` / `<hotspot-password>` = kata sandi Anda; `<STB-LAN-IP>` / `<STB-WIFI-IP>` / `<TAILSCALE-IP>` = alamat IP jaringan Anda; `<COM-PORT>` = port serial (mis. `COM5`).

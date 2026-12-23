@@ -18,7 +18,7 @@ Tujuan: setiap pembaruan/kegagalan di masa depan bisa boot tanpa UART. UART teta
 
 ## SOP Pembaruan (urutan wajib)
 
-1. `tools/snapshot_boot_good.sh` — promosikan set berjalan menjadi `.good`, tulis `/boot/.expected_kernel`.
+1. `tools/system/snapshot_boot_good.sh` — promosikan set berjalan menjadi `.good`, tulis `/boot/.expected_kernel`.
 2. `armbian-update -k <ver> -u stable` (dengan `-b no` bila instal ulang).
 3. Patch ulang DTB + bangun ulang `8189fs` (alur ship_patch); segarkan `packages/b860h_patch/`.
 4. Reboot, verifikasi `uname -r` == yang diharapkan + `wlan0` + nol layanan gagal.

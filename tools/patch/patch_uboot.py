@@ -13,8 +13,8 @@ import lzma
 
 import glob
 
-# Resolve paths relative to the repository root (one level up from this script's directory)
-REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# Resolve paths relative to the repository root (two levels up from tools/patch/)
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 UBOOT = os.path.join(REPO_ROOT, "firmware", "uboot_HG680P-sdboot.bin")
 
 # Dynamically find the .img.xz file in the repository root
